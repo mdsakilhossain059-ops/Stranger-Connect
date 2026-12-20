@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stranger Connect | Meet Someone New</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main class="hero">
+  <div class="brand"><span class="brand-icon">✦</span> Stranger Connect</div>
+  <div class="hero-card">
+    <div class="eyebrow">A NEW CONVERSATION STARTS HERE</div>
+    <h1>অচেনা কারো সাথে<br><span>কথা শুরু হোক।</span></h1>
+    <p class="sub">নতুন মানুষের সঙ্গে পরিচিত হোন। সম্মান বজায় রেখে কথা বলুন, নিরাপদ থাকুন।</p>
+    <label class="age"><input id="age" type="checkbox"> আমি নিশ্চিত করছি যে আমার বয়স ১৮ বছর বা তার বেশি।</label>
+    <button id="start" class="primary" disabled>Start chatting <span>→</span></button>
+    <p id="notice" class="notice">চ্যাট শুরু করতে বয়স নিশ্চিত করুন।</p>
+  </div>
+  <footer>Be kind. Be respectful. Keep personal information private.</footer>
+</main>
+<script>
+const age=document.getElementById('age'), start=document.getElementById('start'), notice=document.getElementById('notice');
+age.addEventListener('change',()=>start.disabled=!age.checked);
+start.addEventListener('click',async()=>{
+ if(!age.checked)return;
+ start.disabled=true; notice.textContent='প্রস্তুত হচ্ছে...';
+ const r=await fetch('/confirm-age',{method:'POST'});
+ if(r.ok) location.href='/chat'; else {notice.textContent='আবার চেষ্টা করুন।';start.disabled=false;}
+});
+</script></body></html>

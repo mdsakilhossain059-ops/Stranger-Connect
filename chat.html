@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Chat | Stranger Connect</title><link rel="stylesheet" href="/static/style.css"></head>
+<body class="chat-body"><main class="chat-shell">
+<header class="chat-head"><a class="brand" href="/">✦ Stranger Connect</a><span id="status" class="status">Not connected</span></header>
+<section class="chat-card">
+<div class="chat-top"><div><div class="eyebrow">RANDOM TEXT CHAT</div><h2>অপরিচিত একজন</h2></div><span class="online-dot">●</span></div>
+<div id="messages" class="messages"><div class="system-msg">নতুন একজনের সঙ্গে কথা বলতে নিচের Start বাটনে চাপ দিন।</div></div>
+<div id="searching" class="searching" hidden>একজন সঙ্গী খোঁজা হচ্ছে...</div>
+<form id="send-form" class="composer"><input id="message" maxlength="1000" placeholder="আপনার মেসেজ লিখুন..." autocomplete="off" disabled><button id="send" disabled>Send</button></form>
+<div class="actions"><button id="find" class="primary small">Start chatting</button><button id="next" class="secondary small" disabled>Next stranger ↗</button><button id="report" class="danger small" disabled>Report</button><button id="leave" class="secondary small">Leave</button></div>
+<p class="safety">কাউকে টাকা, পাসওয়ার্ড, ঠিকানা বা ব্যক্তিগত তথ্য দেবেন না। হয়রানি হলে Report করুন।</p>
+</section></main>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script><script>
+const socket=io(), statusEl=document.getElementById('status'), messages=document.getElementById('messages');
+const searching=document.getElementById('searching'), input=document.getElementById('message');
+const send=document.getElementById('send'), next=document.getElementById('next'), report=document.getElementById('report');
+let connected=false;
+function add(text,kind='system-msg'){const d=document.createElement('div');d.className=kind;d.textContent=text;messages.appendChild(d);messages.scrollTop=messages.scrollHeight;}
+function setConnected(v){connected=v;input.disabled=!v;send.disabled=!v;next.disabled=!v;report.disabled=!v;statusEl.textContent=v?'Connected':'Not connected';}
+document.getElementById('find').onclick=()=>{messages.innerHTML='';setConnected(false);searching.hidden=false;socket.emit('find_partner');};
+socket.on('searching',d=>{searching.hidden=false;add(d.message);});
+socket.on('matched',()=>{searching.hidden=true;setConnected(true);add('আপনার সঙ্গে একজন যুক্ত হয়েছেন। কথা শুরু করুন!');});
+socket.on('message',d=>add(d.message,d.mine?'bubble mine':'bubble theirs'));
+socket.on('partner_left',d=>{searching.hidden=true;setConnected(false);add(d.message);});
+socket.on('match_error',d=>add(d.message));
+document.getElementById('send-form').onsubmit=e=>{e.preventDefault();const message=input.value.trim();if(message&&connected){socket.emit('send_message',{message});input.value='';}};
+next.onclick=()=>{messages.innerHTML='';setConnected(false);searching.hidden=false;socket.emit('next_partner');};
+document.getElementById('leave').onclick=()=>{socket.emit('leave_chat');setConnected(false);searching.hidden=true;add('আপনি চ্যাট ছেড়ে এসেছেন।');};
+report.onclick=()=>{if(confirm('এই ব্যক্তির বিরুদ্ধে রিপোর্ট করবেন?'))socket.emit('report_partner',{reason:'user_report'});};
+socket.on('report_received',d=>{setConnected(false);searching.hidden=true;add(d.message);});
+</script></body></html>
